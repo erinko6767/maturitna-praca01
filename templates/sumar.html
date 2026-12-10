@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="toolbar-card">
+    <div>
+        <h2 class="section-title">Denný sumár za deň {{ today_str }}</h2>
+        <p class="muted">Údaje sú vypočítané priamo z SQLite databázy na základe dnešného dátumu.</p>
+    </div>
+    <div class="toolbar-right-group">
+        <button type="button" class="btn btn-secondary no-print" onclick="window.print()">Vytlačiť prehľad</button>
+        <a href="/pokladna" class="btn btn-primary no-print">+ Nová objednávka</a>
+    </div>
+</section>
+
+<!-- Súhrnné KPI karty dňa -->
+<section class="kpi-grid">
+    <article class="kpi-card">
+        <div class="kpi-icon kpi-icon-blue"><strong>#</strong></div>
+        <div class="kpi-body">
+            <span class="kpi-label">Celkový počet objednávok</span>
+            <strong class="kpi-value">{{ total_orders }}</strong>
+            <span class="kpi-hint">Za dnešný deň ({{ today_str }})</span>
+        </div>
+    </article>
+
+    <article class="kpi-card">
+        <div class="kpi-icon kpi-icon-green"><strong>€</strong></div>
+        <div class="kpi-body">
+            <span class="kpi-label">Celková tržba za deň</span>
+            <strong class="kpi-value">{{ "%.2f" | format(total_revenue) }} €</strong>
+            <span class="kpi-hint">Hotovosť: {{ "%.2f" | format(cash_revenue) }} € | Karta: {{ "%.2f" | format(card_revenue) }} €</span>
+        </div>
+    </article>
+
+    <article class="kpi-card">
+        <div class="kpi-icon kpi-icon-green"><strong>✓</strong></div>
+        <div class="kpi-body">
+            <span class="kpi-label">Zaplatené objednávky</span>
+            <strong class="kpi-value">{{ paid_count }}</strong>
+            <span class="kpi-hint">Uzavreté s vystaveným bločkom</span>
+        </div>
+    </article>
+
+    <article class="kpi-card">
+        <div class="kpi-icon kpi-icon-orange"><strong>!</strong></div>
+        <div class="kpi-body">
+            <span class="kpi-label">Nezaplatené objednávky</span>
+            <strong class="kpi-value">{{ unpaid_count }}</strong>
+            <span class="kpi-hint">Otvorené účty: {{ "%.2f" | format(unpaid_total) }} €</span>
+        </div>
+    </article>
+</section>
+
+<!-- Prehľad tržieb podľa jednotlivých objednávok -->
+{% if orders %}
+<section class="card">
+    <div class="card-header">
+        <div>
+            <h3>Prehľad tržieb podľa jednotlivých objednávok</h3>
+            <p class="muted">Grafické porovnanie výšky dnešných objednávok</p>
+        </div>
+    </div>
+    <div class="revenue-bars">
+        {% for o in orders %}
+        {% set pct = ((o.total_amount / max_order_amount) * 100) | round(1) %}
+        <div class="revenue-bar-row">
+            <div class="revenue-bar-label">
+                <strong>{{ o.order_number }}</strong>
+                <span>Stôl {{ o.table.table_number if o.table else '-' }}</span>
+            </div>
+            <div class="revenue-bar-track">
+                <div
+                    class="revenue-bar-fill {% if o.status == 'zaplatena' %}fill-paid{% else %}fill-unpaid{% endif %}"
+                    style="width: {{ pct }}%;"
+                ></div>
+            </div>
+            <div class="revenue-bar-value">{{ "%.2f" | format(o.total_amount) }} €</div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- Zoznam všetkých dnešných objednávok -->
+<section class="card">
+    <div class="card-header">
+        <div>
+            <h3>Zoznam dnešných objednávok</h3>
+            <p class="muted">Detailný prehľad času, stola, zamestnanca a stavu úhrady</p>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Číslo objednávky</th>
+                    <th>Čas vytvorenia</th>
+                    <th>Číslo stola</th>
+                    <th>Zamestnanec</th>
+                    <th>Spôsob platby</th>
+                    <th>Celková cena</th>
+                    <th>Stav</th>
+                    <th class="no-print">Doklad</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if orders %}
+                    {% for o in orders %}
+                    <tr>
+                        <td><strong>{{ o.order_number }}</strong></td>
+                        <td>{{ o.created_at.strftime('%H:%M:%S') }}</td>
+                        <td>Stôl {{ o.table.table_number if o.table else '-' }}</td>
+                        <td>{{ o.employee.full_name if o.employee else '-' }}</td>
+                        <td>{{ o.payment_method or '—' }}</td>
+                        <td><strong>{{ "%.2f" | format(o.total_amount) }} €</strong></td>
+                        <td>
+                            {% if o.status == 'zaplatena' %}
+                                <span class="badge badge-success">Zaplatená</span>
+                            {% elif o.status == 'caka_na_platbu' %}
+                                <span class="badge badge-warning">Čaká na zaplatenie</span>
+                            {% else %}
+                                <span class="badge badge-danger">Otvorená</span>
+                            {% endif %}
+                        </td>
+                        <td class="no-print">
+                            {% if o.status == 'zaplatena' %}
+                                <a href="/blocek/{{ o.id }}" class="btn btn-secondary btn-xs">Zobraziť bloček</a>
+                            {% else %}
+                                <a href="/pokladna?table_id={{ o.table_id }}" class="btn btn-primary btn-xs">Dokončiť</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="8" class="empty-cell">
+                            Za dnešný deň ({{ today_str }}) zatiaľ neevidujeme žiadne objednávky.
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

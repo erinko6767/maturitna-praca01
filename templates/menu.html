@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="toolbar-card toolbar-wrap">
+    <div class="search-box">
+        <input type="text" id="menuSearchInput" placeholder="Vyhľadať jedlo alebo nápoj...">
+    </div>
+
+    <div class="toolbar-right-group">
+        <label class="inline-select-label" for="quickTableSelect">Objednať na stôl:</label>
+        <select id="quickTableSelect" class="form-select">
+            {% for t in tables %}
+            <option value="{{ t.id }}">
+                Stôl {{ t.table_number }} ({% if t.status == 'volny' %}Voľný{% elif t.status == 'caka_na_platbu' %}Čaká na platbu{% else %}Obsadený{% endif %})
+            </option>
+            {% endfor %}
+        </select>
+        <button type="button" class="btn btn-primary" id="openAddMenuModalBtn">+ Pridať položku</button>
+    </div>
+</section>
+
+<!-- Filter kategórií -->
+<section class="category-pills" id="menuCategoryPills">
+    <button type="button" class="pill active" data-category="all">Všetko ({{ menu_items | length }})</button>
+    {% for cat in categories %}
+    <button type="button" class="pill" data-category="{{ cat }}">{{ cat }}</button>
+    {% endfor %}
+</section>
+
+<!-- Produktové karty jedál a nápojov -->
+<section class="menu-cards-grid" id="menuCardsGrid">
+    {% for item in menu_items %}
+    <article
+        class="menu-card"
+        data-id="{{ item.id }}"
+        data-name="{{ item.name | lower }}"
+        data-category="{{ item.category }}"
+        data-raw-name="{{ item.name }}"
+        data-raw-desc="{{ item.description }}"
+        data-raw-price="{{ item.price }}"
+        data-raw-image="{{ item.image_url }}"
+        data-available="{{ 'true' if item.is_available else 'false' }}"
+    >
+        <div class="menu-card-image">
+            <img src="{{ item.image_url }}" alt="{{ item.name }}" loading="lazy">
+            <span class="menu-cat-tag">{{ item.category }}</span>
+        </div>
+        <div class="menu-card-body">
+            <div class="menu-card-head">
+                <h3>{{ item.name }}</h3>
+                <span class="menu-price">{{ "%.2f" | format(item.price) }} €</span>
+            </div>
+            <p class="menu-desc">{{ item.description }}</p>
+
+            <div class="menu-card-order-row">
+                <div class="qty-stepper">
+                    <button type="button" class="qty-btn qty-minus" aria-label="Ubrať kus">−</button>
+                    <input type="number" class="qty-input" value="1" min="1" max="99">
+                    <button type="button" class="qty-btn qty-plus" aria-label="Pridať kus">+</button>
+                </div>
+                <button type="button" class="btn btn-accent btn-sm add-to-order-btn" data-item-id="{{ item.id }}">
+                    Pridať do objednávky
+                </button>
+            </div>
+
+            <div class="menu-card-manage-row">
+                <button type="button" class="btn btn-secondary btn-xs edit-menu-btn">Upraviť</button>
+                <button type="button" class="btn btn-danger-outline btn-xs delete-menu-btn">Odstrániť</button>
+            </div>
+        </div>
+    </article>
+    {% endfor %}
+</section>
+
+<p class="empty-state hidden" id="menuEmptyState">Nenašli sa žiadne položky zodpovedajúce vášmu filtru.</p>
+
+<!-- Modal pre pridanie / úpravu položky menu -->
+<div class="modal-backdrop hidden" id="menuItemModal">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <h3 id="menuModalTitle">Pridať položku do menu</h3>
+            <button type="button" class="modal-close" id="closeMenuModalBtn">&times;</button>
+        </div>
+        <form id="menuItemForm">
+            <div class="modal-body">
+                <input type="hidden" id="menuItemId">
+                <div class="form-group">
+                    <label for="menuName">Názov jedla alebo nápoja *</label>
+                    <input type="text" id="menuName" required placeholder="Napr. Grilovaný losos">
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label for="menuCategory">Kategória *</label>
+                        <select id="menuCategory" required>
+                            {% for cat in categories %}
+                            <option value="{{ cat }}">{{ cat }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="menuPrice">Cena (€) *</label>
+                        <input type="number" id="menuPrice" step="0.01" min="0.10" required placeholder="9.90">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="menuDescription">Popis</label>
+                    <textarea id="menuDescription" rows="3" placeholder="Krátky popis surovín a prípravy..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="menuImageUrl">Obrázok (nepovinné – nechajte prázdne pre predvolený obrázok kategórie)</label>
+                    <input type="text" id="menuImageUrl" placeholder="/static/images/hlavne.svg">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancelMenuModalBtn">Zrušiť</button>
+                <button type="submit" class="btn btn-primary" id="saveMenuBtn">Uložiť položku</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/menu.js"></script>
+{% endblock %}

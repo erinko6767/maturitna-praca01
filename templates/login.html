@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prihlásenie | Reštaurácia U Erika</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/login.css">
+</head>
+<body class="login-body">
+<div class="login-layout">
+    <!-- Ľavý vizuálny panel -->
+    <section class="login-showcase">
+        <div class="showcase-brand">
+            <span class="brand-mark brand-mark-lg">UE</span>
+            <div>
+                <div class="showcase-logo-text">U ERIKA</div>
+                <div class="showcase-logo-sub">REŠTAURÁCIA • POS &amp; MANAŽMENT</div>
+            </div>
+        </div>
+        <div class="showcase-copy">
+            <h2>Moderné riadenie reštaurácie na jednom mieste.</h2>
+            <p>Prehľad stolov v reálnom čase, rýchla pokladňa, správa jedálneho lístka, tlač dokladov aj denný sumár tržieb pre tím Reštaurácie U Erika.</p>
+            <div class="showcase-badges">
+                <span>Rýchla pokladňa</span>
+                <span>Živý stav stolov</span>
+                <span>Denný sumár tržieb</span>
+            </div>
+        </div>
+        <div class="showcase-footer">&copy; 2026 Reštaurácia U Erika • Školský informačný systém</div>
+    </section>
+
+    <!-- Pravý prihlasovací formulár -->
+    <section class="login-panel">
+        <div class="login-card">
+            <div class="login-card-header">
+                <div class="mobile-brand">
+                    <span class="brand-mark">UE</span>
+                    <strong>U ERIKA</strong>
+                </div>
+                <h1>Prihlásenie zamestnanca</h1>
+                <p>Zadajte svoje prihlasovacie údaje pre vstup do systému.</p>
+            </div>
+
+            {% if error %}
+            <div class="alert-error" role="alert">
+                <strong>Chyba prihlásenia:</strong> {{ error }}
+            </div>
+            {% endif %}
+
+            <form action="/login" method="post" class="login-form" autocomplete="on">
+                <div class="form-group">
+                    <label for="username">Používateľské meno</label>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        value="{{ username }}"
+                        placeholder="Napr. admin alebo casnik"
+                        required
+                        autofocus
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Heslo</label>
+                    <div class="password-input-wrap">
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Zadajte heslo"
+                            required
+                        >
+                        <button
+                            type="button"
+                            class="toggle-password-btn"
+                            id="togglePasswordBtn"
+                            aria-label="Zobraziť alebo skryť heslo"
+                        >
+                            Zobraziť
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-lg">
+                    Prihlásiť sa
+                </button>
+            </form>
+
+            <div class="demo-credentials">
+                <div class="demo-title">Testovacie účty pre obhajobu</div>
+                <div class="demo-grid">
+                    <button type="button" class="demo-chip" data-user="admin" data-pass="admin123">
+                        <strong>Administrátor:</strong> admin / admin123
+                    </button>
+                    <button type="button" class="demo-chip" data-user="casnik" data-pass="casnik123">
+                        <strong>Čašník:</strong> casnik / casnik123
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const passInput = document.getElementById("password");
+    const toggleBtn = document.getElementById("togglePasswordBtn");
+    toggleBtn.addEventListener("click", () => {
+        const isHidden = passInput.type === "password";
+        passInput.type = isHidden ? "text" : "password";
+        toggleBtn.textContent = isHidden ? "Skryť" : "Zobraziť";
+    });
+
+    document.querySelectorAll(".demo-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+            document.getElementById("username").value = chip.dataset.user;
+            passInput.value = chip.dataset.pass;
+        });
+    });
+});
+</script>
+</body>
+</html>

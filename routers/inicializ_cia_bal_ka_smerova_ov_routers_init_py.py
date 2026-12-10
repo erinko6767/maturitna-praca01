@@ -1,0 +1,1 @@
+"""Balík FastAPI smerovačov pre informačný systém Reštaurácia U Erika."""

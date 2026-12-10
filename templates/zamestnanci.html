@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="toolbar-card">
+    <div>
+        <h2 class="section-title">Správa zamestnancov</h2>
+        <p class="muted">Prehľad účtov a rolí v systéme Reštaurácia U Erika. Heslá sú ukladané výhradne vo forme bezpečného hashu.</p>
+    </div>
+    {% if employee.role == 'admin' %}
+    <button type="button" class="btn btn-primary" id="openAddEmpBtn">+ Pridať zamestnanca</button>
+    {% else %}
+    <span class="badge badge-warning">Režim čítania (správa len pre administrátora)</span>
+    {% endif %}
+</section>
+
+<section class="card">
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Celé meno</th>
+                    <th>Používateľské meno</th>
+                    <th>Rola</th>
+                    <th>Vytvorený</th>
+                    <th>Akcie</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for emp in employees %}
+                <tr>
+                    <td>#{{ emp.id }}</td>
+                    <td><strong>{{ emp.full_name }}</strong></td>
+                    <td><code>{{ emp.username }}</code></td>
+                    <td>
+                        {% if emp.role == 'admin' %}
+                            <span class="badge badge-primary">Administrátor</span>
+                        {% else %}
+                            <span class="badge badge-success">Čašník</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ emp.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                    <td>
+                        {% if employee.role == 'admin' %}
+                        <div class="action-btn-group">
+                            <button
+                                type="button"
+                                class="btn btn-secondary btn-xs edit-emp-btn"
+                                data-id="{{ emp.id }}"
+                                data-fullname="{{ emp.full_name }}"
+                                data-username="{{ emp.username }}"
+                                data-role="{{ emp.role }}"
+                            >Upraviť</button>
+                            {% if emp.id != employee.id %}
+                            <button
+                                type="button"
+                                class="btn btn-danger-outline btn-xs delete-emp-btn"
+                                data-id="{{ emp.id }}"
+                                data-fullname="{{ emp.full_name }}"
+                            >Odstrániť</button>
+                            {% endif %}
+                        </div>
+                        {% else %}
+                        <span class="muted">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Modal pridania / úpravy zamestnanca -->
+<div class="modal-backdrop hidden" id="employeeModal">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-header">
+            <h3 id="empModalTitle">Pridať zamestnanca</h3>
+            <button type="button" class="modal-close" id="closeEmpModalBtn">&times;</button>
+        </div>
+        <form id="employeeForm">
+            <div class="modal-body">
+                <input type="hidden" id="empId">
+                <div class="form-group">
+                    <label for="empFullName">Celé meno *</label>
+                    <input type="text" id="empFullName" required placeholder="Napr. Jana Horváthová">
+                </div>
+                <div class="form-group">
+                    <label for="empUsername">Používateľské meno *</label>
+                    <input type="text" id="empUsername" required placeholder="Napr. jana.h">
+                </div>
+                <div class="form-group">
+                    <label for="empPassword" id="empPasswordLabel">Heslo *</label>
+                    <input type="password" id="empPassword" placeholder="Minimálne 4 znaky">
+                </div>
+                <div class="form-group">
+                    <label for="empRole">Rola zamestnanca *</label>
+                    <select id="empRole" required>
+                        <option value="casnik">Čašník</option>
+                        <option value="admin">Administrátor</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancelEmpModalBtn">Zrušiť</button>
+                <button type="submit" class="btn btn-primary">Uložiť</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const modal = document.getElementById("employeeModal");
+    const form = document.getElementById("employeeForm");
+    const openAddBtn = document.getElementById("openAddEmpBtn");
+    const closeBtn = document.getElementById("closeEmpModalBtn");
+    const cancelBtn = document.getElementById("cancelEmpModalBtn");
+
+    const idField = document.getElementById("empId");
+    const fullNameField = document.getElementById("empFullName");
+    const usernameField = document.getElementById("empUsername");
+    const passwordField = document.getElementById("empPassword");
+    const passwordLabel = document.getElementById("empPasswordLabel");
+    const roleField = document.getElementById("empRole");
+    const modalTitle = document.getElementById("empModalTitle");
+
+    const closeModal = () => modal.classList.add("hidden");
+
+    if (openAddBtn) {
+        openAddBtn.addEventListener("click", () => {
+            idField.value = "";
+            fullNameField.value = "";
+            usernameField.value = "";
+            passwordField.value = "";
+            passwordField.required = true;
+            passwordLabel.textContent = "Heslo *";
+            roleField.value = "casnik";
+            modalTitle.textContent = "Pridať nového zamestnanca";
+            modal.classList.remove("hidden");
+        });
+    }
+
+    document.querySelectorAll(".edit-emp-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            idField.value = btn.dataset.id;
+            fullNameField.value = btn.dataset.fullname;
+            usernameField.value = btn.dataset.username;
+            passwordField.value = "";
+            passwordField.required = false;
+            passwordLabel.textContent = "Nové heslo (nechajte prázdne, ak ostáva rovnaké)";
+            roleField.value = btn.dataset.role;
+            modalTitle.textContent = "Upraviť zamestnanca";
+            modal.classList.remove("hidden");
+        });
+    });
+
+    closeBtn.addEventListener("click", closeModal);
+    cancelBtn.addEventListener("click", closeModal);
+
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const empId = idField.value;
+        const payload = {
+            full_name: fullNameField.value.trim(),
+            username: usernameField.value.trim(),
+            role: roleField.value,
+        };
+        if (passwordField.value.trim()) {
+            payload.password = passwordField.value.trim();
+        } else if (!empId) {
+            showToast("Heslo je povinné pri vytváraní účtu.", "error");
+            return;
+        }
+
+        const url = empId ? `/api/zamestnanci/${empId}` : "/api/zamestnanci";
+        const method = empId ? "PUT" : "POST";
+
+        try {
+            const res = await fetch(url, {
+                method,
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                showToast(data.detail || "Chyba pri ukladaní zamestnanca.", "error");
+                return;
+            }
+            showToast(data.message || "Zamestnanec uložený.", "success");
+            setTimeout(() => window.location.reload(), 550);
+        } catch (_err) {
+            showToast("Nepodarilo sa spojiť so serverom.", "error");
+        }
+    });
+
+    document.querySelectorAll(".delete-emp-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+            const confirmed = await showConfirmModal(
+                "Odstrániť zamestnanca",
+                `Naozaj chcete natrvalo odstrániť účet „${btn.dataset.fullname}“?`
+            );
+            if (!confirmed) return;
+
+            try {
+                const res = await fetch(`/api/zamestnanci/${btn.dataset.id}`, {
+                    method: "DELETE",
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    showToast(data.detail || "Zamestnanca sa nepodarilo odstrániť.", "error");
+                    return;
+                }
+                showToast(data.message, "success");
+                setTimeout(() => window.location.reload(), 550);
+            } catch (_err) {
+                showToast("Chyba komunikácie so serverom.", "error");
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

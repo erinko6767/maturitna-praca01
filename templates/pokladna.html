@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div
+    class="pos-layout"
+    id="posApp"
+    data-initial-table="{{ selected_table_id or '' }}"
+    data-preload-item="{{ preload_item_id or '' }}"
+    data-preload-qty="{{ preload_qty or 1 }}"
+>
+    <!-- ĽAVÁ STRANA: Výber stola a jedálneho lístka -->
+    <section class="pos-catalog">
+        <!-- Výber stola -->
+        <div class="pos-tables-bar">
+            <div class="pos-bar-title">Vyberte stôl:</div>
+            <div class="pos-table-chips" id="posTableChips">
+                {% for t in tables %}
+                <button
+                    type="button"
+                    class="pos-table-chip status-{{ t.status }} {% if t.id == selected_table_id %}active{% endif %}"
+                    data-table-id="{{ t.id }}"
+                    data-table-num="{{ t.table_number }}"
+                >
+                    <span>Stôl {{ t.table_number }}</span>
+                    <small>{{ t.capacity }} os.</small>
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Vyhľadávanie a kategórie -->
+        <div class="pos-filter-bar">
+            <input type="text" id="posSearchInput" class="pos-search" placeholder="Rýchle vyhľadávanie v menu...">
+            <div class="category-pills compact" id="posCategoryPills">
+                <button type="button" class="pill active" data-category="all">Všetko</button>
+                {% for cat in categories %}
+                <button type="button" class="pill" data-category="{{ cat }}">{{ cat }}</button>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Klikateľná mriežka produktov -->
+        <div class="pos-products-grid" id="posProductsGrid">
+            {% for item in menu_items %}
+            <button
+                type="button"
+                class="pos-product-tile"
+                data-id="{{ item.id }}"
+                data-name="{{ item.name }}"
+                data-search="{{ item.name | lower }}"
+                data-category="{{ item.category }}"
+                data-price="{{ item.price }}"
+            >
+                <img src="{{ item.image_url }}" alt="{{ item.name }}">
+                <div class="pos-tile-info">
+                    <span class="pos-tile-cat">{{ item.category }}</span>
+                    <strong>{{ item.name }}</strong>
+                    <span class="pos-tile-price">{{ "%.2f" | format(item.price) }} €</span>
+                </div>
+            </button>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- PRAVÁ STRANA: Aktuálny účet / Objednávka -->
+    <aside class="pos-ticket">
+        <div class="ticket-header">
+            <div>
+                <h2 id="ticketTableTitle">Stôl —</h2>
+                <p id="ticketOrderMeta" class="muted">Nová objednávka</p>
+            </div>
+            <span class="badge badge-success" id="ticketStatusBadge">Voľný</span>
+        </div>
+
+        <div class="ticket-items" id="ticketItemsList">
+            <div class="ticket-empty">
+                Kliknite na jedlo alebo nápoj vľavo a pridajte ho do objednávky.
+            </div>
+        </div>
+
+        <div class="ticket-note-wrap">
+            <input type="text" id="orderNoteInput" placeholder="Poznámka pre kuchyňu (nepovinné)...">
+        </div>
+
+        <div class="ticket-summary">
+            <div class="summary-row">
+                <span>Počet položiek</span>
+                <strong id="ticketItemCount">0 ks</strong>
+            </div>
+            <div class="summary-row">
+                <span>Priebežný súčet (bez DPH 20 % info)</span>
+                <span id="ticketSubtotalNet">0.00 €</span>
+            </div>
+            <div class="summary-row summary-total">
+                <span>Celkom k úhrade</span>
+                <strong id="ticketTotal">0.00 €</strong>
+            </div>
+        </div>
+
+        <div class="ticket-actions">
+            <button type="button" class="btn btn-primary btn-block" id="saveOrderBtn">
+                Uložiť objednávku
+            </button>
+            <div class="ticket-actions-row">
+                <button type="button" class="btn btn-warning" id="closeAccountBtn" disabled>
+                    Uzavrieť účet
+                </button>
+                <button type="button" class="btn btn-accent" id="openPayModalBtn" disabled>
+                    Zaplatiť a bloček
+                </button>
+            </div>
+            <button type="button" class="btn btn-danger-outline btn-sm btn-block hidden" id="cancelOrderBtn">
+                Stornovať nezaplatenú objednávku
+            </button>
+        </div>
+    </aside>
+</div>
+
+<!-- Modal výberu spôsobu platby -->
+<div class="modal-backdrop hidden" id="paymentModal">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-header">
+            <h3>Úhrada objednávky</h3>
+            <button type="button" class="modal-close" id="closePayModalBtn">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p class="muted">Zvoľte spôsob platby pre objednávku <strong id="payOrderNumber">—</strong>.</p>
+            <div class="pay-total-banner">
+                <span>Suma k úhrade:</span>
+                <strong id="payModalTotal">0.00 €</strong>
+            </div>
+            <div class="payment-methods">
+                <label class="payment-option">
+                    <input type="radio" name="paymentMethod" value="Hotovosť" checked>
+                    <span>Hotovosť</span>
+                </label>
+                <label class="payment-option">
+                    <input type="radio" name="paymentMethod" value="Platobná karta">
+                    <span>Platobná karta</span>
+                </label>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="cancelPayModalBtn">Zrušiť</button>
+            <button type="button" class="btn btn-accent" id="confirmPayBtn">Potvrdiť platbu a vytvoriť bloček</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/pokladna.js"></script>
+{% endblock %}

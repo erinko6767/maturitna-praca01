@@ -1,0 +1,200 @@
+/* ============================================================================
+   REŠTAURÁCIA U ERIKA – Prihlasovacia stránka (login.css)
+   ============================================================================ */
+
+.login-body {
+    min-height: 100vh;
+    background: var(--navy-950);
+}
+
+.login-layout {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    min-height: 100vh;
+}
+
+.login-showcase {
+    background:
+        radial-gradient(circle at 18% 20%, rgba(249, 115, 22, 0.22), transparent 45%),
+        radial-gradient(circle at 82% 85%, rgba(16, 185, 129, 0.20), transparent 45%),
+        linear-gradient(155deg, #0b1220 0%, #162238 100%);
+    color: #ffffff;
+    padding: 48px 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.showcase-brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.brand-mark-lg {
+    width: 54px;
+    height: 54px;
+    font-size: 1.25rem;
+    border-radius: 15px;
+}
+
+.showcase-logo-text {
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+}
+
+.showcase-logo-sub {
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    color: #94a3b8;
+}
+
+.showcase-copy {
+    max-width: 500px;
+}
+
+.showcase-copy h2 {
+    font-size: 2.25rem;
+    line-height: 1.2;
+    margin-bottom: 16px;
+}
+
+.showcase-copy p {
+    color: #cbd5e1;
+    font-size: 1.02rem;
+    margin-bottom: 24px;
+}
+
+.showcase-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.showcase-badges span {
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 0.84rem;
+    font-weight: 600;
+}
+
+.showcase-footer {
+    font-size: 0.82rem;
+    color: #94a3b8;
+}
+
+.login-panel {
+    background: var(--bg-canvas);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 430px;
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 36px 34px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
+    border: 1px solid var(--slate-200);
+}
+
+.mobile-brand {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    letter-spacing: 0.12em;
+}
+
+.login-card-header h1 {
+    font-size: 1.55rem;
+    margin-bottom: 6px;
+}
+
+.login-card-header p {
+    color: var(--slate-500);
+    font-size: 0.92rem;
+    margin-bottom: 24px;
+}
+
+.alert-error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    margin-bottom: 18px;
+}
+
+.password-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-input-wrap input {
+    padding-right: 84px;
+}
+
+.toggle-password-btn {
+    position: absolute;
+    right: 8px;
+    background: var(--slate-100);
+    border: 1px solid var(--slate-200);
+    color: var(--navy-800);
+    border-radius: 7px;
+    padding: 5px 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.demo-credentials {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px dashed var(--slate-200);
+}
+
+.demo-title {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--slate-500);
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.demo-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.demo-chip {
+    background: var(--slate-100);
+    border: 1px solid var(--slate-200);
+    border-radius: 9px;
+    padding: 9px 12px;
+    font-size: 0.84rem;
+    text-align: left;
+    cursor: pointer;
+    color: var(--navy-800);
+    transition: border-color 0.15s ease;
+}
+
+.demo-chip:hover {
+    border-color: var(--accent-orange);
+}
+
+@media (max-width: 920px) {
+    .login-layout { grid-template-columns: 1fr; }
+    .login-showcase { display: none; }
+    .mobile-brand { display: flex; }
+}

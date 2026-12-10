@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Uvítací pás -->
+<section class="welcome-banner">
+    <div>
+        <h2>Vitajte späť, {{ employee.full_name }}</h2>
+        <p>Aktuálny prehľad prevádzky <strong>Reštaurácia U Erika</strong> ku dňu {{ current_date_str }}.</p>
+    </div>
+    <div class="quick-actions">
+        <a href="/pokladna" class="btn btn-accent">+ Vytvoriť objednávku</a>
+        <a href="/stoly" class="btn btn-outline-light">Zobraziť stoly</a>
+        <a href="/sumar" class="btn btn-outline-light">Denný sumár</a>
+    </div>
+</section>
+
+<!-- KPI karty so skutočnými dátami z SQLite -->
+<section class="kpi-grid">
+    <article class="kpi-card">
+        <div class="kpi-icon kpi-icon-blue">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+        </div>
+        <div class="kpi-body">
+            <span class="kpi-label">Dnešné objednávky</span>
+            <strong class="kpi-value">{{ today_orders_count }}</strong>
+            <span class="kpi-hint">Všetky vytvorené dnes</span>
+        </div>
+    </article>
+
+    <article class="kpi-card">
+        <div class="kpi-icon kpi-icon-green">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <div class="kpi-body">
+            <span class="kpi-label">Dnešná tržba (zaplatené)</span>
+            <strong class="kpi-value">{{ "%.2f" | format(today_revenue) }} €</strong>
+            <span class="kpi-hint">Rozpracované: {{ "%.2f" | format(open_orders_amount) }} €</span>
+        </div>
+    </article>
+
+    <article class="kpi-card">
+        <div class="kpi-icon kpi-icon-red">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
+        </div>
+        <div class="kpi-body">
+            <span class="kpi-label">Obsadené stoly</span>
+            <strong class="kpi-value">{{ occupied_tables_count }} / {{ total_tables_count }}</strong>
+            <span class="kpi-hint">Vrátane čakajúcich na platbu</span>
+        </div>
+    </article>
+
+    <article class="kpi-card">
+        <div class="kpi-icon kpi-icon-orange">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="kpi-body">
+            <span class="kpi-label">Voľné stoly</span>
+            <strong class="kpi-value">{{ free_tables_count }}</strong>
+            <span class="kpi-hint">Pripravené pre nových hostí</span>
+        </div>
+    </article>
+</section>
+
+<!-- Spodný grid: Posledné objednávky + Rýchly prehľad stolov -->
+<section class="dashboard-split">
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h3>Posledné objednávky</h3>
+                <p class="muted">Najnovšia aktivita v systéme Reštaurácia U Erika</p>
+            </div>
+            <a href="/sumar" class="btn btn-secondary btn-sm">Celý denný sumár</a>
+        </div>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Číslo</th>
+                        <th>Stôl</th>
+                        <th>Obsluha</th>
+                        <th>Čas</th>
+                        <th>Suma</th>
+                        <th>Stav</th>
+                        <th>Akcia</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if recent_orders %}
+                        {% for o in recent_orders %}
+                        <tr>
+                            <td><strong>{{ o.order_number }}</strong></td>
+                            <td>Stôl {{ o.table.table_number if o.table else '-' }}</td>
+                            <td>{{ o.employee.full_name if o.employee else '-' }}</td>
+                            <td>{{ o.created_at.strftime('%H:%M') }}</td>
+                            <td><strong>{{ "%.2f" | format(o.total_amount) }} €</strong></td>
+                            <td>
+                                {% if o.status == 'zaplatena' %}
+                                    <span class="badge badge-success">Zaplatená</span>
+                                {% elif o.status == 'caka_na_platbu' %}
+                                    <span class="badge badge-warning">Čaká na platbu</span>
+                                {% else %}
+                                    <span class="badge badge-danger">Otvorená</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if o.status == 'zaplatena' %}
+                                    <a href="/blocek/{{ o.id }}" class="btn btn-secondary btn-xs">Bloček</a>
+                                {% else %}
+                                    <a href="/pokladna?table_id={{ o.table_id }}" class="btn btn-primary btn-xs">Otvoriť</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7" class="empty-cell">
+                                Zatiaľ neboli vytvorené žiadne objednávky. Kliknite na <strong>+ Vytvoriť objednávku</strong>.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h3>Rýchly stav stolov</h3>
+                <p class="muted">Kliknutím prejdete rovno do pokladne</p>
+            </div>
+            <a href="/stoly" class="btn btn-secondary btn-sm">Všetky stoly</a>
+        </div>
+        <div class="mini-tables-grid">
+            {% for t in tables %}
+            <a href="/pokladna?table_id={{ t.id }}" class="mini-table-tile status-{{ t.status }}">
+                <span class="mini-table-num">Stôl {{ t.table_number }}</span>
+                <span class="mini-table-cap">{{ t.capacity }} os.</span>
+                <span class="mini-table-state">
+                    {% if t.status == 'volny' %}Voľný
+                    {% elif t.status == 'caka_na_platbu' %}Čaká na platbu
+                    {% else %}Obsadený{% endif %}
+                </span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/dashboard.js"></script>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="receipt-page-actions no-print">
+    <a href="/pokladna" class="btn btn-secondary">&larr; Späť do pokladne</a>
+    <a href="/sumar" class="btn btn-secondary">Denný sumár</a>
+    <button type="button" class="btn btn-primary" onclick="window.print()">
+        Vytlačiť bloček
+    </button>
+</div>
+
+<section class="receipt-paper" id="receiptPaper">
+    <header class="receipt-head">
+        <div class="receipt-brand">U ERIKA</div>
+        <h2>Reštaurácia U Erika</h2>
+        <p>Hlavná ulica 24, 027 43 Nižná</p>
+        <p class="receipt-divider">----------------------------------------</p>
+        <p class="receipt-title">POKLADNIČNÝ DOKLAD</p>
+    </header>
+
+    <div class="receipt-meta">
+        <div><span>Číslo objednávky:</span><strong>{{ order.order_number }}</strong></div>
+        <div><span>Dátum a čas:</span><strong>{{ (order.paid_at or order.created_at).strftime('%d.%m.%Y %H:%M:%S') }}</strong></div>
+        <div><span>Číslo stola:</span><strong>Stôl {{ order.table.table_number if order.table else '-' }}</strong></div>
+        <div><span>Obsluha:</span><strong>{{ order.employee.full_name if order.employee else '-' }}</strong></div>
+        <div><span>Spôsob platby:</span><strong>{{ order.payment_method or 'Nezaplatené' }}</strong></div>
+    </div>
+
+    <p class="receipt-divider">----------------------------------------</p>
+
+    <table class="receipt-table">
+        <thead>
+            <tr>
+                <th>Položka</th>
+                <th class="text-right">Ks</th>
+                <th class="text-right">Cena/ks</th>
+                <th class="text-right">Spolu</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in order.items %}
+            <tr>
+                <td>{{ item.item_name }}</td>
+                <td class="text-right">{{ item.quantity }}</td>
+                <td class="text-right">{{ "%.2f" | format(item.unit_price) }} €</td>
+                <td class="text-right"><strong>{{ "%.2f" | format(item.subtotal) }} €</strong></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <p class="receipt-divider">----------------------------------------</p>
+
+    <div class="receipt-total-block">
+        <span>CELKOM K ÚHRADE (EUR):</span>
+        <strong>{{ "%.2f" | format(order.total_amount) }} €</strong>
+    </div>
+
+    <p class="receipt-divider">----------------------------------------</p>
+
+    <footer class="receipt-footer">
+        <p>Ďakujeme za Vašu návštevu v Reštaurácii U Erika!</p>
+        <p class="demo-notice">
+            Upozornenie: Ide o demonštračný pokladničný doklad zo školského maturitného projektu.
+            Tento doklad nie je certifikovaným dokladom systému eKasa.
+        </p>
+    </footer>
+</section>
+{% endblock %}

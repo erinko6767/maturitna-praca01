@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="toolbar-card">
+    <div class="legend-group">
+        <span class="legend-pill legend-green">
+            <i class="dot"></i> Voľné stoly: <strong>{{ counts.volny }}</strong>
+        </span>
+        <span class="legend-pill legend-red">
+            <i class="dot"></i> Obsadené stoly: <strong>{{ counts.obsadeny }}</strong>
+        </span>
+        <span class="legend-pill legend-orange">
+            <i class="dot"></i> Čakajú na zaplatenie: <strong>{{ counts.caka_na_platbu }}</strong>
+        </span>
+    </div>
+    <a href="/pokladna" class="btn btn-primary">Otvoriť pokladňu</a>
+</section>
+
+<section class="tables-floor-grid">
+    {% for item in table_cards %}
+    {% set t = item.table %}
+    {% set order = item.active_order %}
+    <article class="table-card status-{{ t.status }}">
+        <div class="table-card-top">
+            <div>
+                <span class="table-zone">{{ t.zone }}</span>
+                <h3>{{ t.name }}</h3>
+            </div>
+            <span class="table-capacity">{{ t.capacity }} miest</span>
+        </div>
+
+        <div class="table-status-row">
+            {% if t.status == 'volny' %}
+                <span class="badge badge-success">Voľný stôl</span>
+            {% elif t.status == 'caka_na_platbu' %}
+                <span class="badge badge-warning">Čaká na zaplatenie</span>
+            {% else %}
+                <span class="badge badge-danger">Obsadený stôl</span>
+            {% endif %}
+        </div>
+
+        <div class="table-order-box">
+            {% if order %}
+                <div class="order-box-line">
+                    <span>Objednávka:</span>
+                    <strong>{{ order.order_number }}</strong>
+                </div>
+                <div class="order-box-line">
+                    <span>Počet položiek:</span>
+                    <strong>{{ item.items_count }} ks</strong>
+                </div>
+                <div class="order-box-line">
+                    <span>Aktuálny účet:</span>
+                    <strong class="price-highlight">{{ "%.2f" | format(order.total_amount) }} €</strong>
+                </div>
+            {% else %}
+                <p class="no-order-text">Stôl je momentálne voľný bez aktívnej objednávky.</p>
+            {% endif %}
+        </div>
+
+        <div class="table-card-actions">
+            {% if order %}
+                <a href="/pokladna?table_id={{ t.id }}" class="btn btn-primary btn-block">
+                    Otvoriť objednávku
+                </a>
+            {% else %}
+                <a href="/pokladna?table_id={{ t.id }}" class="btn btn-accent btn-block">
+                    + Vytvoriť objednávku
+                </a>
+            {% endif %}
+        </div>
+    </article>
+    {% endfor %}
+</section>
+{% endblock %}
